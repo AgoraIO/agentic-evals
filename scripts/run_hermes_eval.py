@@ -5,6 +5,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from eval_runtime_helpers import (
+    evaluator_timeout_seconds,
+    evaluator_timeout_diagnostics,
     collect_web_runtime_diagnostics,
     collect_hermes_session_evidence,
     classify_evaluator_failure,
@@ -73,8 +75,9 @@ def run_hermes(prompt, timeout=600, label="agent", cwd=None):
         return stdout, -1, stderr + f"\nTIMEOUT after {timeout}s"
 
 
-def run_evaluator(prompt, timeout=300):
+def run_evaluator(prompt, timeout=None):
     """Run evaluator via Codex CLI."""
+    timeout = evaluator_timeout_seconds() if timeout is None else timeout
     codex_home = Path.home() / ".codex"
     codex_home.mkdir(exist_ok=True)
     endpoint = os.environ.get("RESPONSES_API_ENDPOINT", "")
@@ -110,9 +113,9 @@ def run_evaluator(prompt, timeout=300):
         if output_path.exists():
             return output_path.read_text(), result.returncode, result.stderr
         return result.stdout, result.returncode, result.stderr
-    except subprocess.TimeoutExpired:
+    except subprocess.TimeoutExpired as error:
         print(f"  [eval] TIMEOUT after {timeout}s")
-        return "", -1, f"TIMEOUT after {timeout}s"
+        return "", -1, evaluator_timeout_diagnostics(error, timeout)
 
 
 for case in cases:

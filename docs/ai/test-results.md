@@ -76,3 +76,9 @@ Retested: 2026-05-22
 | ------- | -------------- | ------------ | ------ | ----- |
 | Broken relative links to root docs from L1 | `AGENT.md`, `docs/session-evidence.md` | `docs/ai/L1/01_setup.md`, `docs/ai/L1/02_architecture.md` | Pass | Link resolver reports zero missing links |
 | L1 files below line target | L1 file line counts and structure checklist | `docs/ai/L1/03_code_map.md`, `docs/ai/L1/04_conventions.md`, `docs/ai/L1/05_workflows.md`, `docs/ai/L1/07_gotchas.md`, `docs/ai/L1/08_security.md` | Pass | All L1 files now 80-200 lines |
+
+## Verification Runtime Retest — 2026-12-10
+
+- Updated runtime documentation matches numbered, bounded evidence delivery and the 60–900 second verifier deadline contract.
+- All 37 unit tests pass, including no-app explanation cases, secret redaction, missing/partial traces, deadline bounds, and timeout diagnostics.
+- Live provider evaluation remains a downstream integration check; local tests do not establish media success.

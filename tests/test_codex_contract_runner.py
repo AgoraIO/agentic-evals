@@ -52,6 +52,10 @@ class CodexContractRunnerTest(unittest.TestCase):
                 self.assertIn(str(saved_trace), kwargs['input'])
                 self.assertIn('cat .agents/skills/agora/references/rtc/web.md', saved_trace.read_text())
                 self.assertNotIn('dummy-cert', saved_trace.read_text())
+                self.assertIn('1: {', kwargs['input'])
+                self.assertIn('cat .agents/skills/agora/references/rtc/web.md', kwargs['input'])
+                self.assertNotIn('dummy-cert', kwargs['input'])
+                self.assertEqual(kwargs['timeout'], 600)
                 output.write_text(verifier_response if verifier_response is not None else json.dumps({'status': 'pass', 'assertions': [], 'notes': []}))
                 return subprocess.CompletedProcess(args, 0, '', '')
 
