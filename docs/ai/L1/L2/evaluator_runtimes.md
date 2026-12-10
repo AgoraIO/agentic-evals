@@ -89,3 +89,17 @@ Useful normalized fields include timing and `workspace_root`.
 - [Back to Architecture](../02_architecture.md)
 - [Back to Interfaces](../06_interfaces.md)
 - [Back to Security](../08_security.md)
+
+## Verification Evidence and Time Budget
+
+The direct task runner includes a numbered, redacted task trace excerpt in the
+verification prompt alongside its absolute read-only path. Excerpts are capped
+at 24,000 characters and only include complete lines. A truncated excerpt cannot
+prove that an action did not occur; consult the full trace or mark the affected
+assertion blocked. Explanation-only cases need no application or running server.
+
+The direct runner and Hermes independent verifier default to 600 seconds,
+configurable with `EVAL_VERIFIER_TIMEOUT_SECONDS` (60–900). Task deadlines are
+unchanged. A timeout still blocks evaluation; redacted partial process output is
+retained for diagnosis, never accepted as a completed judgment. Publishing callers
+must continue to redact artifacts and exclude raw traces from public uploads.
