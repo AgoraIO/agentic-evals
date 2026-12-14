@@ -15,7 +15,7 @@ from eval_runtime_helpers import (
     downgrade_browser_infrastructure_failure,
     e2e_task_requirements,
     find_judgment_json,
-    hermes_env,
+    hermes_task_env,
     redact_sensitive_text,
     seed_agora_credentials,
     start_nextjs_verification_server,
@@ -46,6 +46,7 @@ print(f"Cases: {len(cases)}", flush=True)
 
 repo_root = Path.cwd()
 model_flag = os.environ.get("HERMES_MODEL", "")
+task_env = hermes_task_env()
 print(f"repo_root: {repo_root}", flush=True)
 
 
@@ -57,7 +58,7 @@ def run_hermes(prompt, cwd, timeout=600):
     cmd = ["hermes", "chat", "--yolo", "--quiet", "--format", "stream-json", "-q", prompt]
     if model_flag:
         cmd.extend(["--model", model_flag])
-    return run_task(cmd, cwd, hermes_env(), timeout)
+    return run_task(cmd, cwd, task_env, timeout)
 
 
 def run_evaluator(prompt, timeout=None):

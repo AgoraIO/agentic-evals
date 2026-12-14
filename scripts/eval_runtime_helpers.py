@@ -714,6 +714,21 @@ def hermes_env() -> dict[str, str]:
     return env
 
 
+def hermes_task_env() -> dict[str, str]:
+    """A one-shot task must return while its dev server is still serving requests."""
+    env = hermes_env()
+    env["HERMES_BACKGROUND_NOTIFICATIONS"] = "off"
+    # The auth smoke test can leave a gateway running with the previous environment.
+    # Only change the profile on disposable GitHub-hosted runners.
+    if env.get("GITHUB_ACTIONS") == "true" and env.get("RUNNER_ENVIRONMENT") == "github-hosted":
+        subprocess.run(
+            ["hermes", "config", "set", "display.background_process_notifications", "off"],
+            env=env, check=True, capture_output=True, timeout=30,
+        )
+        print("Disabled background process notifications in the hosted runner profile.")
+    return env
+
+
 def evaluator_timeout_seconds() -> int:
     """Bound independent verification separately from task execution."""
     value = int(os.environ.get("EVAL_VERIFIER_TIMEOUT_SECONDS", "600"))

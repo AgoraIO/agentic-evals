@@ -48,6 +48,15 @@ All runners should preserve `pass`/`fail`/`blocked` semantics and case artifact 
 
 ## Hermes Runner Notes
 
+The two-phase runner disables background completion notifications in the task
+environment so a long-running development server can stay up while the task
+returns. On a GitHub-hosted runner it also sets
+`display.background_process_notifications` to `off` in the disposable profile,
+since the auth smoke test can start a gateway before the task runs. Local and
+self-hosted profiles are left unchanged. A pre-existing local gateway may still
+use its original environment. The verification process still checks the page
+and the invite response.
+
 The two-phase runner consumes `hermes chat --format stream-json` during the
 600-second task. CI shows fixed tool categories, elapsed times, error flags
 and a heartbeat every 30 seconds. A category is a hint based on a tool
