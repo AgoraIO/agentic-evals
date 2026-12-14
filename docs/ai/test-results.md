@@ -92,3 +92,8 @@ Retested: 2026-05-22
 
 - All 47 local tests passed. New coverage checks environment isolation, disposable runner configuration and failure propagation.
 - A live local HTTP server stayed ready before and after the finite-turn check. With simulated registry and configuration inputs, the upstream wait logic exhausted a one-second allowance with notifications on and returned immediately with notifications off. This test does not cover a hosted gateway.
+
+## OpenClaw verification — 2026-12-14
+
+- All 53 local tests passed. Regressions cover independent verification, the shared timeout, incomplete output, server cleanup, non-app cases and unrelated listeners.
+- Local HTTP checks with Node and npm verified server startup after task exit, replacement of the application's listener, preservation of an unrelated listener and port cleanup. Live browser invite verification is a separate CI check.

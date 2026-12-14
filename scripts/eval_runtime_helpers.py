@@ -600,6 +600,29 @@ def start_nextjs_verification_server(
         result["reason"] = f"port {port} is occupied by an unowned listener: {pids}"
         return None, result
 
+    # A port number alone does not establish that this case owns the server.
+    # Verify all listeners before signaling any of them.
+    owned = []
+    for pid in pids:
+        try:
+            cwd = subprocess.run(
+                ["lsof", "-a", "-p", str(pid), "-d", "cwd", "-Fn"],
+                capture_output=True, text=True, timeout=5,
+            )
+            paths = [line[1:] for line in cwd.stdout.splitlines() if line.startswith("n")]
+            if cwd.returncode or not paths:
+                os.kill(pid, 0)  # The task server may already have exited.
+            if cwd.returncode or len(paths) != 1 or Path(paths[0]).resolve() != app_dir.resolve():
+                result["reason"] = f"port {port} is occupied by an unowned listener: {pid}"
+                return None, result
+            owned.append(pid)
+        except ProcessLookupError:
+            continue
+        except (OSError, subprocess.TimeoutExpired):
+            result["reason"] = f"could not verify listener {pid} on port {port}"
+            return None, result
+
+    pids = owned
     for pid in pids:
         try:
             os.kill(pid, signal.SIGTERM)

@@ -34,6 +34,19 @@ All runners should preserve `pass`/`fail`/`blocked` semantics and case artifact 
 
 ## OpenClaw Runner Notes
 
+The task keeps its 900-second deadline. Before verification, the runner records
+the task's command evidence, credential status and server diagnostics. For a
+detected Next.js quickstart it starts a separate server for the browser and
+invite checks. A replacement requires the listener's working directory to match
+the application. If the runner cannot safely start the server, verification is
+blocked. Cases without an app still go to the evaluator.
+
+Only task evidence can establish that the agent started the app and reported
+the URL. Server facts are saved separately in `accepted-session.json`. The
+runner stops the verification process group on success, timeout or error.
+Each judgment uses a fresh temporary output path. A timeout remains blocked
+even when a partial output file is present.
+
 - Uses `acpx openclaw` for task execution
 - Can run evaluator phase via `codex exec` with gateway override
 - Handles NDJSON extraction for text and tool events
@@ -122,8 +135,8 @@ at 24,000 characters and only include complete lines. A truncated excerpt cannot
 prove that an action did not occur; consult the full trace or mark the affected
 assertion blocked. Explanation-only cases need no application or running server.
 
-The direct runner and Hermes independent verifier default to 600 seconds,
+The direct, Hermes and OpenClaw independent verifiers default to 600 seconds,
 configurable with `EVAL_VERIFIER_TIMEOUT_SECONDS` (60–900). Task deadlines are
-unchanged. A timeout still blocks evaluation; redacted partial process output is
-retained for diagnosis, never accepted as a completed judgment. Publishing callers
+unchanged. A timeout blocks evaluation. The direct and Hermes runners retain
+redacted partial output for diagnosis only. Publishing callers
 must continue to redact artifacts and exclude raw traces from public uploads.
