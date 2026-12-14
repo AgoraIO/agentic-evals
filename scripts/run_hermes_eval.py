@@ -4,6 +4,7 @@ import json, subprocess, os, datetime, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from hermes_progress import run_task
 from eval_runtime_helpers import (
     evaluator_timeout_seconds,
     evaluator_timeout_diagnostics,
@@ -52,27 +53,11 @@ def now():
     return datetime.datetime.now(datetime.timezone.utc)
 
 
-def run_hermes(prompt, timeout=600, label="agent", cwd=None):
-    """Run a prompt via hermes chat -q (one-shot, non-interactive)."""
-    cmd = ["hermes", "chat", "--yolo", "--quiet", "-q", prompt]
+def run_hermes(prompt, cwd, timeout=600):
+    cmd = ["hermes", "chat", "--yolo", "--quiet", "--format", "stream-json", "-q", prompt]
     if model_flag:
         cmd.extend(["--model", model_flag])
-    print(f"  [{label}] Running hermes chat -q ... (cwd={cwd})")
-    try:
-        result = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=timeout,
-            env=hermes_env(), cwd=cwd
-        )
-        return result.stdout, result.returncode, result.stderr
-    except subprocess.TimeoutExpired as error:
-        print(f"  [{label}] TIMEOUT after {timeout}s")
-        stdout = error.stdout or ""
-        stderr = error.stderr or ""
-        if isinstance(stdout, bytes):
-            stdout = stdout.decode(errors="replace")
-        if isinstance(stderr, bytes):
-            stderr = stderr.decode(errors="replace")
-        return stdout, -1, stderr + f"\nTIMEOUT after {timeout}s"
+    return run_task(cmd, cwd, hermes_env(), timeout)
 
 
 def run_evaluator(prompt, timeout=None):
@@ -152,7 +137,7 @@ for case in cases:
         f"- Give the exact answer you would send to the user."
     )
 
-    task_stdout, task_exit, task_stderr = run_hermes(task_prompt, timeout=600, label="task", cwd=attempt_ws)
+    task_stdout, task_exit, task_stderr = run_hermes(task_prompt, cwd=attempt_ws)
     t1_end = now()
     t1_dur = (t1_end - t1_start).total_seconds()
     print(f"Phase 1 completed in {t1_dur:.0f}s (exit={task_exit})")
@@ -170,7 +155,7 @@ for case in cases:
     task_session_path.write_text(json.dumps(task_session, indent=2) + "\n")
 
     task_response = safe_task_stdout
-    print(f"Phase 1 response (first 500):\n{task_response[:500]}")
+    print(f"Phase 1 session evidence: {task_session['status']}")
     (art_dir / "final-answer.txt").write_text(task_response + "\n")
 
     runtime_diagnostics, runtime_logs = collect_web_runtime_diagnostics(attempt_ws)

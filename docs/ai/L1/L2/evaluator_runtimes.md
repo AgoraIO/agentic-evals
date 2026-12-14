@@ -48,6 +48,21 @@ All runners should preserve `pass`/`fail`/`blocked` semantics and case artifact 
 
 ## Hermes Runner Notes
 
+The two-phase runner consumes `hermes chat --format stream-json` during the
+600-second task. CI shows fixed tool categories, elapsed times, error flags
+and a heartbeat every 30 seconds. A category is a hint based on a tool
+request. Only a terminal `result` supplies the answer. Keep arguments,
+event payloads, tool results, IDs, and model text out of the progress log.
+
+- `active` lists tools with a start event but no corresponding result.
+  `idle` measures time since the last recognized event, including text.
+- `turn_report=yes` means the private turn file exists. Hermes can write
+  it before waiting for background jobs. Check this alongside `process`
+  and `result` to distinguish an active tool from a possible exit delay.
+  The runner never reads the file contents. The temporary directory is
+  removed after the task. A report alone proves neither success nor a hang.
+- Progress events are diagnostic only. Keep the existing evidence rules.
+
 - The task stderr's exact `session_id` selects a redacted JSONL session export.
   Tool calls and results are saved in `task-session.json` before verification;
   the verifier reads this file and correlates call IDs with successful results.

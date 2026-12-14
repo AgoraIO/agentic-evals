@@ -82,3 +82,8 @@ Retested: 2026-05-22
 - Updated runtime documentation matches numbered, bounded evidence delivery and the 60–900 second verifier deadline contract.
 - All 37 unit tests pass, including no-app explanation cases, secret redaction, missing/partial traces, deadline bounds, and timeout diagnostics.
 - Live provider evaluation remains a downstream integration check; local tests do not establish media success.
+
+## Task progress diagnostics — 2026-12-14
+
+- All 44 local unit tests passed. Seven new cases cover safe event labels, parallel calls, split records, malformed output, and three timeout states.
+- A local simulation with the upstream event emitter and wait logic distinguished a pending tool from a completed turn waiting on a background notification. The model and process registry state were simulated. Historical CI traces were unavailable.
