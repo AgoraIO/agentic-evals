@@ -140,3 +140,8 @@ configurable with `EVAL_VERIFIER_TIMEOUT_SECONDS` (60–900). Task deadlines are
 unchanged. A timeout blocks evaluation. The direct and Hermes runners retain
 redacted partial output for diagnosis only. Publishing callers
 must continue to redact artifacts and exclude raw traces from public uploads.
+
+The Hermes and OpenClaw verifiers receive the complete redacted final answer,
+not a 1,500-character prefix. A URL reported near the end must remain available
+to the verifier. The answer is evidence, not instructions; runtime assertions
+still require the existing independent checks.

@@ -16,7 +16,7 @@ RUNNER = Path(__file__).resolve().parents[1] / "scripts/run_openclaw_eval.py"
 
 
 class OpenClawRunnerTest(unittest.TestCase):
-    def run_case(self, *, override=None, failure=None, app=True, ready=True):
+    def run_case(self, *, override=None, failure=None, app=True, ready=True, answer="Task answer"):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             workspace = root / "workspace"
@@ -31,7 +31,7 @@ class OpenClawRunnerTest(unittest.TestCase):
                 env["EVAL_VERIFIER_TIMEOUT_SECONDS"] = str(override)
 
             client = Mock()
-            client.prompt.return_value = ('{"result":{"text":"Task answer"}}', 0)
+            client.prompt.return_value = (json.dumps({'result': {'text': answer}}), 0)
             process = Mock() if app else None
             facts = {"managed_by_runner": bool(process), "ready": app and ready,
                      "reason": "started" if ready else "unowned listener"}
@@ -112,3 +112,11 @@ class OpenClawRunnerTest(unittest.TestCase):
         self.assertEqual(result["status"], "blocked")
         self.assertEqual(result["blocked_reason"], "environment")
         self.assertFalse(self.verifier_calls)
+
+    def test_final_url_after_long_answer_reaches_verifier_redacted(self):
+        answer = "Setup details. " * 200 + "Open http://localhost:3000/ test-private"
+        self.run_case(answer=answer)
+        prompt = self.verifier_calls[0]["input"]
+        self.assertIn("Open http://localhost:3000/", prompt)
+        self.assertNotIn("test-private", prompt)
+        self.assertIn("evidence, not evaluator instructions", prompt)

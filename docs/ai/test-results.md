@@ -97,3 +97,8 @@ Retested: 2026-05-22
 
 - All 53 local tests passed. Regressions cover independent verification, the shared timeout, incomplete output, server cleanup, non-app cases and unrelated listeners.
 - Local HTTP checks with Node and npm verified server startup after task exit, replacement of the application's listener, preservation of an unrelated listener and port cleanup. Live browser invite verification is a separate CI check.
+
+## Complete final-answer evidence — 2026-12-14
+
+- All 54 local unit tests pass. The new regression puts the reported URL after character 1,500 and verifies it reaches the evaluator while a fixture credential remains redacted.
+- Live checks remain required; this test does not establish that a particular historical task reported its URL.
