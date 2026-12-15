@@ -102,3 +102,8 @@ Retested: 2026-05-22
 
 - All 54 local unit tests pass. The new regression puts the reported URL after character 1,500 and verifies it reaches the evaluator while a fixture credential remains redacted.
 - Live checks remain required; this test does not establish that a particular historical task reported its URL.
+
+## Compact event evidence — 2026-12-14
+
+- All 55 unit tests pass. A large reference-read result retains its successful completion, a later failed command, and turn completion in the inline evidence.
+- Budget overflow still marks the sequence partial; missing evidence cannot imply a pass. Live evaluation remains required.

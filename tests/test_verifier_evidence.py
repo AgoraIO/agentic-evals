@@ -1,4 +1,5 @@
 import os
+import json
 from pathlib import Path
 import subprocess
 import tempfile
@@ -18,7 +19,7 @@ class VerifierEvidenceTest(unittest.TestCase):
             path.write_text('read web.md\nAGORA_APP_CERTIFICATE=private-value\n')
             excerpt = verifier_trace_excerpt(path)
         self.assertIn('1: read web.md', excerpt)
-        self.assertIn('Complete trace.', excerpt)
+        self.assertIn('no events omitted', excerpt)
         self.assertNotIn('private-value', excerpt)
 
     def test_partial_event_is_excluded_and_absence_is_not_evidence(self):
@@ -54,3 +55,25 @@ class VerifierEvidenceTest(unittest.TestCase):
         self.assertIn('TIMEOUT after 600s', diagnostic)
         reason, _ = classify_evaluator_failure(-1, '')
         self.assertIsNotNone(reason)
+
+    def test_large_reference_output_does_not_hide_completion_or_later_actions(self):
+        events = [
+            {"type": "item.started", "item": {"id": "read", "command": "cat web.md"}},
+            {"type": "item.completed", "item": {"id": "read", "type": "command_execution",
+                "command": "cat web.md", "exit_code": 0, "status": "completed",
+                "aggregated_output": "reference text " * 5000}},
+            {"type": "item.completed", "item": {"id": "later", "type": "command_execution",
+                "command": "npm install", "exit_code": 1, "status": "failed"}},
+            {"type": "turn.completed"},
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'trace.jsonl'
+            path.write_text("\n".join(json.dumps(event) for event in events))
+            excerpt = verifier_trace_excerpt(path)
+        self.assertIn('"exit_code":0', excerpt)
+        self.assertIn('"command":"npm install"', excerpt)
+        self.assertIn('"exit_code":1', excerpt)
+        self.assertIn('turn.completed', excerpt)
+        self.assertIn('no events omitted', excerpt)
+        self.assertIn('output shortened', excerpt)
+        self.assertLess(len(excerpt), 24000)

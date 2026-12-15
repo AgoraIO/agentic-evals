@@ -131,7 +131,10 @@ Useful normalized fields include timing and `workspace_root`.
 
 The direct task runner includes a numbered, redacted task trace excerpt in the
 verification prompt alongside its absolute read-only path. Excerpts are capped
-at 24,000 characters and only include complete lines. A truncated excerpt cannot
+at 24,000 characters and only include complete event lines. Bulky command
+output and message text are shortened separately, preserving commands, event
+IDs, completion status, exit codes, and later events. The prompt explicitly
+distinguishes shortened content from omitted events. A truncated excerpt cannot
 prove that an action did not occur; consult the full trace or mark the affected
 assertion blocked. Explanation-only cases need no application or running server.
 
