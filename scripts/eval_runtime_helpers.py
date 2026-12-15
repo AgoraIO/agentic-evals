@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import signal
 import subprocess
 import time
@@ -378,6 +379,95 @@ def extract_openclaw_command_evidence(raw_json: str) -> list[str]:
             if command:
                 completed.append(command)
     return list(dict.fromkeys(completed))
+
+
+# Program names are reported only from this list, so diagnostics never echo
+# arguments, paths, URLs or values.
+_DIAGNOSTIC_PROGRAMS = frozenset({
+    "agent-browser", "agora", "bash", "bun", "cat", "chmod", "command", "corepack",
+    "cp", "curl", "echo", "find", "git", "grep", "head", "kill", "ls", "lsof",
+    "mkdir", "mv", "node", "npm", "npx", "pnpm", "printf", "python3", "rg", "sed",
+    "sh", "sleep", "ss", "tail", "tee", "test", "wget", "which",
+})
+_SHELL_SEGMENT = re.compile(r"&&|\|\||[;|\n]")
+_ANSWER_SIGNALS = {
+    "workspace_boundary": re.compile(r"outside (?:of )?(?:the |this |my |your )?(?:allowed |assigned )?workspace"),
+    "tool_missing": re.compile(r"command not found|not installed|isn't installed|is missing|not available on path"),
+    "approval": re.compile(r"\bapprov|\bconfirm|\bpermission"),
+    "local_url": re.compile(r"https?://(?:localhost|127\.0\.0\.1)"),
+}
+
+
+def _command_programs(command: str) -> list[str]:
+    programs = []
+    for segment in _SHELL_SEGMENT.split(command):
+        words = [w for w in segment.strip().split() if not re.match(r"^\w+=", w)]
+        while words and words[0] in ("sudo", "env", "time", "nohup", "exec"):
+            words = words[1:]
+        if not words or words[0] == "cd":
+            continue
+        name = os.path.basename(words[0])
+        programs.append(name if name in _DIAGNOSTIC_PROGRAMS else "other")
+    return programs
+
+
+def summarize_openclaw_task_session(raw_json: str, final_answer: str) -> dict[str, object]:
+    """Explain why an ACP task turn ended without echoing commands or answer text."""
+    commands: dict[str, str] = {}
+    statuses: dict[str, str] = {}
+    stop_reasons: list[str] = []
+    permission_requests = 0
+    for line in raw_json.splitlines():
+        try:
+            message = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(message, dict):
+            continue
+        if message.get("method") == "session/request_permission":
+            permission_requests += 1
+        result = message.get("result")
+        if isinstance(result, dict) and isinstance(result.get("stopReason"), str):
+            stop_reasons.append(result["stopReason"])
+        params = message.get("params")
+        update = params.get("update", {}) if isinstance(params, dict) else {}
+        call_id = update.get("toolCallId") if isinstance(update, dict) else None
+        if not call_id:
+            continue
+        raw_input = update.get("rawInput")
+        if isinstance(raw_input, dict) and isinstance(raw_input.get("command"), str):
+            commands[call_id] = raw_input["command"]
+        if isinstance(update.get("status"), str):
+            statuses[call_id] = update["status"]
+
+    status_counts: dict[str, int] = {}
+    programs: dict[str, list[str]] = {"completed": [], "failed": []}
+    for call_id in dict.fromkeys([*commands, *statuses]):
+        status = statuses.get(call_id, "unfinished")
+        status_counts[status] = status_counts.get(status, 0) + 1
+        if status in programs and call_id in commands:
+            programs[status].extend(_command_programs(commands[call_id]))
+
+    answer = final_answer.strip()
+    lowered = answer.lower()
+    last_line = answer.splitlines()[-1].strip() if answer else ""
+    return {
+        "stop_reasons": stop_reasons,
+        "permission_requests": permission_requests,
+        "tool_call_statuses": status_counts,
+        "completed_programs": list(dict.fromkeys(programs["completed"])),
+        "failed_programs": list(dict.fromkeys(programs["failed"])),
+        "answer_chars": len(answer),
+        "answer_signals": {
+            "ends_with_question": last_line.endswith("?"),
+            **{name: bool(pattern.search(lowered)) for name, pattern in _ANSWER_SIGNALS.items()},
+        },
+    }
+
+
+def task_tool_availability(tools: tuple[str, ...] = ("agora", "git", "node", "pnpm", "npm")) -> dict[str, bool]:
+    """Record which setup tools are on PATH without exposing their locations."""
+    return {tool: shutil.which(tool) is not None for tool in tools}
 
 
 _BROWSER_RUNTIME_MARKERS = (

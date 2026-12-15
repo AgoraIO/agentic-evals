@@ -18,6 +18,8 @@ from eval_runtime_helpers import (
     seed_agora_credentials,
     start_nextjs_verification_server,
     stop_verification_server,
+    summarize_openclaw_task_session,
+    task_tool_availability,
     verification_instructions,
 )
 from openclaw_acpx import AcpxClient, AcpxCommandError
@@ -167,6 +169,8 @@ for case in cases:
 
     t1_start = now()
     print(f"\n--- Phase 1: Task Agent ({t1_start.isoformat()}) ---", flush=True)
+    tool_availability = task_tool_availability()
+    print(f"Task tools on PATH: {json.dumps(tool_availability)}", flush=True)
 
     task_prompt = (
         f"You are working in workspace: {attempt_ws}\n\n"
@@ -223,6 +227,12 @@ for case in cases:
     ]
     print(f"Phase 1 completed commands: {len(safe_command_evidence)}")
     (art_dir / "final-answer.txt").write_text(task_response + "\n")
+    task_diagnostics = {
+        "tools_on_path": tool_availability,
+        **summarize_openclaw_task_session(task_raw, task_response),
+    }
+    (art_dir / "task-diagnostics.json").write_text(json.dumps(task_diagnostics, indent=2) + "\n")
+    print(f"Phase 1 diagnostics: {json.dumps(task_diagnostics, sort_keys=True)}", flush=True)
 
     # Workspace state
     ws_files = subprocess.run(

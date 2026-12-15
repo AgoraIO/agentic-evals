@@ -77,6 +77,9 @@ class OpenClawRunnerTest(unittest.TestCase):
                 start.assert_called_once_with(str(workspace), root / "case-artifacts/example",
                                               replace_owned_listener=True)
                 self.assertEqual(client.prompt.call_args.kwargs["timeout"], 900)
+            diagnostics = json.loads((root / "case-artifacts/example/task-diagnostics.json").read_text())
+            self.assertEqual(set(diagnostics["tools_on_path"]), {"agora", "git", "node", "pnpm", "npm"})
+            self.assertNotIn("test-private", json.dumps(diagnostics))
             evidence = json.loads((root / "case-artifacts/example/accepted-session.json").read_text())
             self.assertEqual(evidence["runtime_diagnostics"], original)
             self.assertEqual(evidence["verification_server"], facts)
