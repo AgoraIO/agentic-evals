@@ -47,6 +47,12 @@ runner stops the verification process group on success, timeout or error.
 Each judgment uses a fresh temporary output path. A timeout remains blocked
 even when a partial output file is present.
 
+To explain an early task stop, the runner logs `Phase 1 diagnostics` and saves
+`task-diagnostics.json`. The diagnostics include setup tools found on PATH,
+ACP stop reasons, permission requests, tool-call status counts, allowlisted
+names of completed and failed programs, and yes/no signals from the final
+answer. They contain no command arguments, paths or answer text.
+
 - Uses `acpx openclaw` for task execution
 - Can run evaluator phase via `codex exec` with gateway override
 - Handles NDJSON extraction for text and tool events

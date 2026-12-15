@@ -20,6 +20,8 @@ from scripts.eval_runtime_helpers import (
     quickstart_env_status,
     snapshot_quickstart_env_files,
     start_nextjs_verification_server,
+    summarize_openclaw_task_session,
+    task_tool_availability,
     verification_instructions,
 )
 
@@ -188,6 +190,55 @@ class EvalRuntimeHelpersTest(unittest.TestCase):
             extract_openclaw_command_evidence(raw),
             ["git clone https://github.com/AgoraIO-Conversational-AI/agent-quickstart-nextjs.git agent-quickstart-nextjs"],
         )
+
+    def test_openclaw_task_summary_explains_stop_without_echoing_content(self):
+        raw = "\n".join([
+            '{"params":{"update":{"sessionUpdate":"tool_call","toolCallId":"read","rawInput":{"command":"cat /tmp/secret-ws/SKILL.md"}}}}',
+            '{"params":{"update":{"sessionUpdate":"tool_call_update","toolCallId":"read","status":"completed"}}}',
+            '{"params":{"update":{"sessionUpdate":"tool_call","toolCallId":"probe","rawInput":{"command":"cd /tmp/secret-ws && TOKEN=abc agora version"}}}}',
+            '{"params":{"update":{"sessionUpdate":"tool_call_update","toolCallId":"probe","status":"failed"}}}',
+            '{"params":{"update":{"sessionUpdate":"tool_call","toolCallId":"hung","rawInput":{"command":"/opt/bin/custom-tool --flag"}}}}',
+            '{"jsonrpc":"2.0","id":7,"method":"session/request_permission","params":{}}',
+            '{"jsonrpc":"2.0","id":3,"result":{"stopReason":"end_turn"}}',
+            'not json',
+        ])
+        answer = "The Agora CLI is not installed, and installing it would write outside the workspace.\nShould I install it?"
+
+        summary = summarize_openclaw_task_session(raw, answer)
+
+        self.assertEqual(summary["stop_reasons"], ["end_turn"])
+        self.assertEqual(summary["permission_requests"], 1)
+        self.assertEqual(summary["tool_call_statuses"], {"completed": 1, "failed": 1, "unfinished": 1})
+        self.assertEqual(summary["completed_programs"], ["cat"])
+        self.assertEqual(summary["failed_programs"], ["agora"])
+        self.assertEqual(summary["answer_signals"], {
+            "ends_with_question": True,
+            "workspace_boundary": True,
+            "tool_missing": True,
+            "approval": False,
+            "local_url": False,
+        })
+        published = json.dumps(summary)
+        for leaked in ("secret-ws", "SKILL.md", "TOKEN", "abc", "custom-tool", "Agora CLI"):
+            self.assertNotIn(leaked, published)
+
+    def test_openclaw_task_summary_reports_unlisted_programs_generically(self):
+        raw = "\n".join([
+            '{"params":{"update":{"sessionUpdate":"tool_call","toolCallId":"a","rawInput":{"command":"curl -fsSL https://example.invalid/install.sh | sh"}}}}',
+            '{"params":{"update":{"sessionUpdate":"tool_call_update","toolCallId":"a","status":"completed"}}}',
+            '{"params":{"update":{"sessionUpdate":"tool_call","toolCallId":"b","rawInput":{"command":"private-binary arg"}}}}',
+            '{"params":{"update":{"sessionUpdate":"tool_call_update","toolCallId":"b","status":"completed"}}}',
+        ])
+
+        summary = summarize_openclaw_task_session(raw, "Ready at http://localhost:3000")
+
+        self.assertEqual(summary["completed_programs"], ["curl", "sh", "other"])
+        self.assertTrue(summary["answer_signals"]["local_url"])
+        self.assertNotIn("example.invalid", json.dumps(summary))
+
+    def test_task_tool_availability_reports_presence_only(self):
+        with patch("scripts.eval_runtime_helpers.shutil.which", side_effect=lambda tool: "/x/git" if tool == "git" else None):
+            self.assertEqual(task_tool_availability(("agora", "git")), {"agora": False, "git": True})
 
     def test_browser_infrastructure_failure_blocks_only_browser_assertion(self):
         judgment = {
