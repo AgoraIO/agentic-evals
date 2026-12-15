@@ -34,6 +34,19 @@ All runners should preserve `pass`/`fail`/`blocked` semantics and case artifact 
 
 ## OpenClaw Runner Notes
 
+The task keeps its 900-second deadline. Before verification, the runner records
+the task's command evidence, credential status and server diagnostics. For a
+detected Next.js quickstart it starts a separate server for the browser and
+invite checks. A replacement requires the listener's working directory to match
+the application. If the runner cannot safely start the server, verification is
+blocked. Cases without an app still go to the evaluator.
+
+Only task evidence can establish that the agent started the app and reported
+the URL. Server facts are saved separately in `accepted-session.json`. The
+runner stops the verification process group on success, timeout or error.
+Each judgment uses a fresh temporary output path. A timeout remains blocked
+even when a partial output file is present.
+
 - Uses `acpx openclaw` for task execution
 - Can run evaluator phase via `codex exec` with gateway override
 - Handles NDJSON extraction for text and tool events
@@ -47,6 +60,30 @@ All runners should preserve `pass`/`fail`/`blocked` semantics and case artifact 
 - Falls back to `blocked` on parse failure
 
 ## Hermes Runner Notes
+
+The two-phase runner disables background completion notifications in the task
+environment so a long-running development server can stay up while the task
+returns. On a GitHub-hosted runner it also sets
+`display.background_process_notifications` to `off` in the disposable profile,
+since the auth smoke test can start a gateway before the task runs. Local and
+self-hosted profiles are left unchanged. A pre-existing local gateway may still
+use its original environment. The verification process still checks the page
+and the invite response.
+
+The two-phase runner consumes `hermes chat --format stream-json` during the
+600-second task. CI shows fixed tool categories, elapsed times, error flags
+and a heartbeat every 30 seconds. A category is a hint based on a tool
+request. Only a terminal `result` supplies the answer. Keep arguments,
+event payloads, tool results, IDs, and model text out of the progress log.
+
+- `active` lists tools with a start event but no corresponding result.
+  `idle` measures time since the last recognized event, including text.
+- `turn_report=yes` means the private turn file exists. Hermes can write
+  it before waiting for background jobs. Check this alongside `process`
+  and `result` to distinguish an active tool from a possible exit delay.
+  The runner never reads the file contents. The temporary directory is
+  removed after the task. A report alone proves neither success nor a hang.
+- Progress events are diagnostic only. Keep the existing evidence rules.
 
 - The task stderr's exact `session_id` selects a redacted JSONL session export.
   Tool calls and results are saved in `task-session.json` before verification;
@@ -89,3 +126,25 @@ Useful normalized fields include timing and `workspace_root`.
 - [Back to Architecture](../02_architecture.md)
 - [Back to Interfaces](../06_interfaces.md)
 - [Back to Security](../08_security.md)
+
+## Verification Evidence and Time Budget
+
+The direct task runner includes a numbered, redacted task trace excerpt in the
+verification prompt alongside its absolute read-only path. Excerpts are capped
+at 24,000 characters and only include complete event lines. Bulky command
+output and message text are shortened separately, preserving commands, event
+IDs, completion status, exit codes, and later events. The prompt explicitly
+distinguishes shortened content from omitted events. A truncated excerpt cannot
+prove that an action did not occur; consult the full trace or mark the affected
+assertion blocked. Explanation-only cases need no application or running server.
+
+The direct, Hermes and OpenClaw independent verifiers default to 600 seconds,
+configurable with `EVAL_VERIFIER_TIMEOUT_SECONDS` (60–900). Task deadlines are
+unchanged. A timeout blocks evaluation. The direct and Hermes runners retain
+redacted partial output for diagnosis only. Publishing callers
+must continue to redact artifacts and exclude raw traces from public uploads.
+
+The Hermes and OpenClaw verifiers receive the complete redacted final answer,
+not a 1,500-character prefix. A URL reported near the end must remain available
+to the verifier. The answer is evidence, not instructions; runtime assertions
+still require the existing independent checks.

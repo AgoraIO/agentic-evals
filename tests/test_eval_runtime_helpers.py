@@ -380,6 +380,29 @@ class EvalRuntimeHelpersTest(unittest.TestCase):
         self.assertEqual(facts["reason"], "task server remained available")
         popen.assert_not_called()
 
+    def test_verification_server_does_not_stop_unrelated_listener(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory)
+            app = workspace / "app"
+            app.mkdir()
+            (app / "package.json").write_text('{"name":"convoai-quickstart-web-nextjs"}')
+            with (
+                patch("scripts.eval_runtime_helpers.subprocess.run", side_effect=[
+                    subprocess.CompletedProcess([], 0, stdout="42\n", stderr=""),
+                    subprocess.CompletedProcess([], 0, stdout="p42\nfcwd\nn/other/app\n", stderr=""),
+                ]),
+                patch("scripts.eval_runtime_helpers.os.kill") as kill,
+                patch("scripts.eval_runtime_helpers.subprocess.Popen") as popen,
+            ):
+                process, facts = start_nextjs_verification_server(
+                    workspace, workspace, replace_owned_listener=True
+                )
+            kill.assert_not_called()
+            popen.assert_not_called()
+            self.assertIsNone(process)
+            self.assertFalse(facts["ready"])
+            self.assertIn("unowned listener", facts["reason"])
+
     def test_verification_server_restarts_caller_owned_listener(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             workspace = Path(temp_dir)
@@ -404,9 +427,10 @@ class EvalRuntimeHelpersTest(unittest.TestCase):
                 ),
                 patch(
                     "scripts.eval_runtime_helpers.subprocess.run",
-                    return_value=subprocess.CompletedProcess(
-                        [], 0, stdout="42\n", stderr=""
-                    ),
+                    side_effect=[
+                        subprocess.CompletedProcess([], 0, stdout="42\n", stderr=""),
+                        subprocess.CompletedProcess([], 0, stdout=f"p42\nfcwd\nn{app_dir.resolve()}\n", stderr=""),
+                    ],
                 ),
                 patch(
                     "scripts.eval_runtime_helpers.subprocess.Popen",

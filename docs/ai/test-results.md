@@ -76,3 +76,34 @@ Retested: 2026-05-22
 | ------- | -------------- | ------------ | ------ | ----- |
 | Broken relative links to root docs from L1 | `AGENT.md`, `docs/session-evidence.md` | `docs/ai/L1/01_setup.md`, `docs/ai/L1/02_architecture.md` | Pass | Link resolver reports zero missing links |
 | L1 files below line target | L1 file line counts and structure checklist | `docs/ai/L1/03_code_map.md`, `docs/ai/L1/04_conventions.md`, `docs/ai/L1/05_workflows.md`, `docs/ai/L1/07_gotchas.md`, `docs/ai/L1/08_security.md` | Pass | All L1 files now 80-200 lines |
+
+## Verification Runtime Retest — 2026-12-10
+
+- Updated runtime documentation matches numbered, bounded evidence delivery and the 60–900 second verifier deadline contract.
+- All 37 unit tests pass, including no-app explanation cases, secret redaction, missing/partial traces, deadline bounds, and timeout diagnostics.
+- Live provider evaluation remains a downstream integration check; local tests do not establish media success.
+
+## Task progress diagnostics — 2026-12-14
+
+- All 44 local unit tests passed. Seven new cases cover safe event labels, parallel calls, split records, malformed output, and three timeout states.
+- A local simulation with the upstream event emitter and wait logic distinguished a pending tool from a completed turn waiting on a background notification. The model and process registry state were simulated. Historical CI traces were unavailable.
+
+## Background notification regression — 2026-12-14
+
+- All 47 local tests passed. New coverage checks environment isolation, disposable runner configuration and failure propagation.
+- A live local HTTP server stayed ready before and after the finite-turn check. With simulated registry and configuration inputs, the upstream wait logic exhausted a one-second allowance with notifications on and returned immediately with notifications off. This test does not cover a hosted gateway.
+
+## OpenClaw verification — 2026-12-14
+
+- All 53 local tests passed. Regressions cover independent verification, the shared timeout, incomplete output, server cleanup, non-app cases and unrelated listeners.
+- Local HTTP checks with Node and npm verified server startup after task exit, replacement of the application's listener, preservation of an unrelated listener and port cleanup. Live browser invite verification is a separate CI check.
+
+## Complete final-answer evidence — 2026-12-14
+
+- All 54 local unit tests pass. The new regression puts the reported URL after character 1,500 and verifies it reaches the evaluator while a fixture credential remains redacted.
+- Live checks remain required; this test does not establish that a particular historical task reported its URL.
+
+## Compact event evidence — 2026-12-14
+
+- All 55 unit tests pass. A large reference-read result retains its successful completion, a later failed command, and turn completion in the inline evidence.
+- Budget overflow still marks the sequence partial; missing evidence cannot imply a pass. Live evaluation remains required.
