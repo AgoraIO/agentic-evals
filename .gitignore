@@ -7,3 +7,7 @@ skills-lock.json
 
 # Local test scripts
 scripts/test-gemini-*.sh
+
+# Python bytecode
+__pycache__/
+*.pyc
