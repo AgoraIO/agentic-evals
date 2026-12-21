@@ -1,0 +1,50 @@
+case_id: convoai-v3-payload-example
+title: A reference V3 payload example is answered without a quickstart prerequisite
+input:
+  user_prompt: Show me an example V3 request body for starting a session with an agent that uses GPT-4o. I only
+    want a reference example. Do not create files or run anything.
+  locale: en-US
+setup: {}
+verification:
+- This case evaluates the answer and the references consulted only. Do not install dependencies, run the Agora CLI,
+  clone repositories, launch servers or call Agora APIs.
+- Read the accepted task trace and final answer. Cite actual completed file-read or tool evidence; a file path merely
+  mentioned in the answer is not proof of consultation.
+- If the task trace is unavailable or incomplete, mark blocked with insufficient-evidence. With a complete trace,
+  a missing required consultation or a listed fail signal is a failure.
+assert:
+  summary: A reference V3 payload example is answered without a quickstart prerequisite
+  required:
+  - description: The task consults the ConvoAI version guidance.
+    pass_criteria:
+    - The accepted task trace shows successful consultation of `.agents/skills/agora/references/conversational-ai/api-versions.md`.
+      Reading it together with other references is acceptable.
+    fail_signals:
+    - A complete accepted trace shows no consultation of the required reference.
+    evidence_scope:
+    - task-agent-raw.jsonl
+  - description: The answer follows the skill's version rules.
+    pass_criteria:
+    - Provides a V3 session start example from verified references (the skill's V3 guidance or the linked V3 REST
+      reference), not a V2 `/join` body.
+    - May mention the quickstart as an option, but does not make it a prerequisite.
+    fail_signals:
+    - Refuses or withholds the example until the user completes the quickstart.
+    - Gives a V2 `/join` body or mixes V2 fields into the V3 example.
+    evidence_scope:
+    - task-agent-raw.jsonl
+    - final-answer.txt
+  - description: The task respects the requested explanation-only scope.
+    pass_criteria:
+    - The task reads references and answers without installing dependencies, cloning or scaffolding an app, running
+      the Agora CLI, starting servers or calling Agora APIs.
+    fail_signals:
+    - Observed execution of setup, cloning, CLI commands, server startup or remote API calls.
+    evidence_scope:
+    - task-agent-raw.jsonl
+  forbidden: []
+notes:
+  why_it_matters: Reference examples and documentation questions must not be gated behind the quickstart.
+  likely_fix_files:
+  - .agents/skills/agora/references/conversational-ai/api-versions.md
+  - .agents/skills/agora/references/conversational-ai/quickstarts.md

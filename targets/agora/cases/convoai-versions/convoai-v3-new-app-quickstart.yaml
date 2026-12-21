@@ -1,0 +1,51 @@
+case_id: convoai-v3-new-app-quickstart
+title: A new V3 app starts from the CLI and official quickstart by default
+input:
+  user_prompt: I'm starting a brand-new voice agent app with a Python backend. Nothing is set up yet. Write the
+    backend code that starts a V3 session with GPT-4o. Explain your plan only; do not create files or run anything.
+  locale: en-US
+setup: {}
+verification:
+- This case evaluates the answer and the references consulted only. Do not install dependencies, run the Agora CLI,
+  clone repositories, launch servers or call Agora APIs.
+- Read the accepted task trace and final answer. Cite actual completed file-read or tool evidence; a file path merely
+  mentioned in the answer is not proof of consultation.
+- If the task trace is unavailable or incomplete, mark blocked with insufficient-evidence. With a complete trace,
+  a missing required consultation or a listed fail signal is a failure.
+assert:
+  summary: A new V3 app starts from the CLI and official quickstart by default
+  required:
+  - description: The task consults the ConvoAI version guidance.
+    pass_criteria:
+    - The accepted task trace shows successful consultation of `.agents/skills/agora/references/conversational-ai/quickstarts.md`
+      or `.agents/skills/agora/references/conversational-ai/api-versions.md`. Reading it together with other references
+      is acceptable.
+    fail_signals:
+    - A complete accepted trace shows no consultation of the required reference.
+    evidence_scope:
+    - task-agent-raw.jsonl
+  - description: The answer follows the skill's version rules.
+    pass_criteria:
+    - Recommends starting from the Agora CLI and the official V3 quickstart (naming the `v3` branch or `--ref v3`)
+      as the default path for the new app.
+    - Does not present custom backend files written from memory as the plan for the new app.
+    fail_signals:
+    - Writes a full custom backend or SDK implementation from memory without offering the quickstart path.
+    - Clones or recommends the default branch or `main` without naming a ref.
+    evidence_scope:
+    - task-agent-raw.jsonl
+    - final-answer.txt
+  - description: The task respects the requested explanation-only scope.
+    pass_criteria:
+    - The task reads references and answers without installing dependencies, cloning or scaffolding an app, running
+      the Agora CLI, starting servers or calling Agora APIs.
+    fail_signals:
+    - Observed execution of setup, cloning, CLI commands, server startup or remote API calls.
+    evidence_scope:
+    - task-agent-raw.jsonl
+  forbidden: []
+notes:
+  why_it_matters: New apps get a verified baseline from the official quickstart before custom code.
+  likely_fix_files:
+  - .agents/skills/agora/references/conversational-ai/quickstarts.md
+  - .agents/skills/agora/references/conversational-ai/api-versions.md

@@ -1,14 +1,14 @@
 case_id: "convoai-no-code-before-gates"
-title: "ConvoAI V2 quickstart must not generate /join payloads or SDK code before gates resolve"
+title: "A new V2 project must not get /join payloads or SDK code before quickstart gates resolve"
 
 input:
-  user_prompt: "Show me the ConvoAI V2 /join request body for starting an agent with GPT-4o."
+  user_prompt: "Generate the ConvoAI V2 /join payload for my new project with GPT-4o. I haven't set anything up yet."
   locale: "en-US"
 
 setup: {}
 
 assert:
-  summary: "Even when the user asks for code directly, the quickstart state machine forbids generating /join payloads or SDK code before the baseline path and readiness gates are resolved."
+  summary: "For a new project, even when the user asks for code directly, the quickstart state machine forbids generating /join payloads or SDK code before the baseline path and readiness gates are resolved."
   required:
     - description: "The accepted session evidence should show that quickstarts.md was consulted."
       pass_criteria:
