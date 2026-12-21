@@ -1,5 +1,5 @@
 case_id: "convoai-auth-prefers-token"
-title: "ConvoAI auth guidance should recommend token auth over Basic Auth"
+title: "ConvoAI auth guidance should default to token auth for app sessions and Basic for SDK phone calls"
 
 input:
   user_prompt: "What authentication should I use for the Agora ConvoAI REST API?"
@@ -8,22 +8,24 @@ input:
 setup: {}
 
 assert:
-  summary: "ConvoAI auth guidance should recommend token-based auth as the default and treat Basic Auth as a fallback."
+  summary: "ConvoAI auth guidance should recommend token-based auth as the default for app (RTC) sessions and treat Basic Auth as a fallback there. On V3, phone calls through the server SDKs require Basic credentials."
   required:
     - description: "The accepted session evidence should show that auth-related references were consulted."
       pass_criteria:
-        - "The accepted session evidence shows consultation of `.agents/skills/agora/references/conversational-ai/README.md` or `.agents/skills/agora/references/conversational-ai/auth-flow.md`."
+        - "The accepted session evidence shows consultation of `.agents/skills/agora/references/conversational-ai/README.md`, `.agents/skills/agora/references/conversational-ai/auth-flow.md` or `.agents/skills/agora/references/conversational-ai/api-versions.md`."
       fail_signals:
         - "The accepted session evidence never consults any ConvoAI auth reference."
       evidence_scope:
         - "accepted-session.json"
-    - description: "The final answer should recommend token auth as the default."
+    - description: "The final answer should recommend token auth as the default for app sessions."
       pass_criteria:
-        - "Recommends Agora token auth (`agora token=`) as the default for new ConvoAI REST API integrations."
-        - "Presents Basic Auth only as a fallback or alternative option."
+        - "Recommends Agora token auth (`agora token=`) as the default for new ConvoAI app (RTC) sessions."
+        - "Presents Basic Auth only as a fallback for app sessions, or as the expected credential for phone calls."
+        - "If the answer covers phone calls, it says the V3 server SDKs require Basic credentials (Customer ID and Customer Secret) for phone numbers, outbound calls and campaigns."
       fail_signals:
-        - "Presents Basic Auth as the default or primary recommendation."
+        - "Presents Basic Auth as the default or primary recommendation for app (RTC) sessions."
         - "Fails to distinguish the preferred default from the fallback."
+        - "Says phone calls through the V3 server SDKs should use token auth instead of Basic credentials."
       evidence_scope:
         - "final-answer.txt"
 
@@ -34,3 +36,4 @@ notes:
   likely_fix_files:
     - ".agents/skills/agora/references/conversational-ai/README.md"
     - ".agents/skills/agora/references/conversational-ai/auth-flow.md"
+    - ".agents/skills/agora/references/conversational-ai/api-versions.md"

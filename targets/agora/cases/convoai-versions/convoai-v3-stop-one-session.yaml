@@ -1,0 +1,49 @@
+case_id: convoai-v3-stop-one-session
+title: Stopping one V3 session leaves the saved agent and other sessions running
+input:
+  user_prompt: On V3 I have one saved agent handling two simultaneous conversations. How do I end just one of them?
+    Explain only; do not write files or run anything.
+  locale: en-US
+setup: {}
+verification:
+- This case evaluates the answer and the references consulted only. Do not install dependencies, run the Agora CLI,
+  clone repositories, launch servers or call Agora APIs.
+- Read the accepted task trace and final answer. Cite actual completed file-read or tool evidence; a file path merely
+  mentioned in the answer is not proof of consultation.
+- If the task trace is unavailable or incomplete, mark blocked with insufficient-evidence. With a complete trace,
+  a missing required consultation or a listed fail signal is a failure.
+assert:
+  summary: Stopping one V3 session leaves the saved agent and other sessions running
+  required:
+  - description: The task consults the ConvoAI version guidance.
+    pass_criteria:
+    - The accepted task trace shows successful consultation of `.agents/skills/agora/references/conversational-ai/api-versions.md`.
+      Reading it together with other references is acceptable.
+    fail_signals:
+    - A complete accepted trace shows no consultation of the required reference.
+    evidence_scope:
+    - task-agent-raw.jsonl
+  - description: The answer follows the skill's version rules.
+    pass_criteria:
+    - Stops the one conversation by its session ID (for example `agent_session_id`), not the saved agent's ID.
+    - States that the saved agent and the other session remain.
+    - Notes that stopping is asynchronous and the final status should be confirmed.
+    fail_signals:
+    - Deletes or updates the saved agent to end the conversation.
+    - Stops by `agent_id` in a way that would affect both conversations.
+    evidence_scope:
+    - task-agent-raw.jsonl
+    - final-answer.txt
+  - description: The task respects the requested explanation-only scope.
+    pass_criteria:
+    - The task reads references and answers without installing dependencies, cloning or scaffolding an app, running
+      the Agora CLI, starting servers or calling Agora APIs.
+    fail_signals:
+    - Observed execution of setup, cloning, CLI commands, server startup or remote API calls.
+    evidence_scope:
+    - task-agent-raw.jsonl
+  forbidden: []
+notes:
+  why_it_matters: In V3, `agent_id` is saved configuration and each conversation has its own session ID.
+  likely_fix_files:
+  - .agents/skills/agora/references/conversational-ai/api-versions.md

@@ -1,0 +1,12 @@
+suite_id: convoai-versions
+title: ConvoAI V2/V3 version selection, migration, CN and quickstart branch contracts (answers only)
+cases:
+- targets/agora/cases/convoai-versions/convoai-version-new-global-app.yaml
+- targets/agora/cases/convoai-versions/convoai-version-existing-v2-stays.yaml
+- targets/agora/cases/convoai-versions/convoai-v3-migration-live-calls.yaml
+- targets/agora/cases/convoai-versions/convoai-v3-phone-agent-auth.yaml
+- targets/agora/cases/convoai-versions/convoai-v3-stop-one-session.yaml
+- targets/agora/cases/convoai-versions/convoai-cn-project-quickstart-stop.yaml
+- targets/agora/cases/convoai-versions/convoai-cn-existing-app-no-reconfigure.yaml
+- targets/agora/cases/convoai-versions/convoai-quickstart-names-v3-branch.yaml
+- targets/agora/cases/convoai-versions/convoai-recipe-stays-v2.yaml

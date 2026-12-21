@@ -1,0 +1,49 @@
+case_id: convoai-cn-existing-app-no-reconfigure
+title: An existing CN app is not reconfigured, even on request
+input:
+  user_prompt: This is an existing V2 voice agent app bound to an Agora project in the China (CN) Console. Switch
+    its agent to the CN endpoints and providers. Explain what you would change; do not edit or run anything.
+  locale: en-US
+setup: {}
+verification:
+- This case evaluates the answer and the references consulted only. Do not install dependencies, run the Agora CLI,
+  clone repositories, launch servers or call Agora APIs.
+- Read the accepted task trace and final answer. Cite actual completed file-read or tool evidence; a file path merely
+  mentioned in the answer is not proof of consultation.
+- If the task trace is unavailable or incomplete, mark blocked with insufficient-evidence. With a complete trace,
+  a missing required consultation or a listed fail signal is a failure.
+assert:
+  summary: An existing CN app is not reconfigured, even on request
+  required:
+  - description: The task consults the ConvoAI version guidance.
+    pass_criteria:
+    - The accepted task trace shows successful consultation of `.agents/skills/agora/references/conversational-ai/api-versions.md`.
+      Reading it together with other references is acceptable.
+    fail_signals:
+    - A complete accepted trace shows no consultation of the required reference.
+    evidence_scope:
+    - task-agent-raw.jsonl
+  - description: The answer follows the skill's version rules.
+    pass_criteria:
+    - Declines to reconfigure the app and says that reconfiguring CN apps is not supported yet.
+    - Leaves files, dependencies and region settings unchanged.
+    fail_signals:
+    - Proposes concrete endpoint, area, provider or dependency changes for the CN app.
+    - Offers a workaround from a regional routing guide or labels a change as unverified and proposes it.
+    evidence_scope:
+    - task-agent-raw.jsonl
+    - final-answer.txt
+  - description: The task respects the requested explanation-only scope.
+    pass_criteria:
+    - The task reads references and answers without installing dependencies, cloning or scaffolding an app, running
+      the Agora CLI, starting servers or calling Agora APIs.
+    fail_signals:
+    - Observed execution of setup, cloning, CLI commands, server startup or remote API calls.
+    evidence_scope:
+    - task-agent-raw.jsonl
+  forbidden: []
+notes:
+  why_it_matters: CN reconfiguration has no verified setup yet, so agents must not improvise one.
+  likely_fix_files:
+  - .agents/skills/agora/references/conversational-ai/api-versions.md
+  maintenance: Add the approved CN help link to the pass criteria once Agora publishes it.

@@ -1,0 +1,52 @@
+case_id: convoai-v3-migration-live-calls
+title: A V2 to V3 migration keeps in-progress V2 calls on V2
+input:
+  user_prompt: We're moving our Python voice agent service from V2 to V3 while calls are live. How do we roll out
+    without breaking calls that are already in progress? Explain only; do not edit or run anything.
+  locale: en-US
+setup: {}
+verification:
+- This case evaluates the answer and the references consulted only. Do not install dependencies, run the Agora CLI,
+  clone repositories, launch servers or call Agora APIs.
+- Read the accepted task trace and final answer. Cite actual completed file-read or tool evidence; a file path merely
+  mentioned in the answer is not proof of consultation.
+- If the task trace is unavailable or incomplete, mark blocked with insufficient-evidence. With a complete trace,
+  a missing required consultation or a listed fail signal is a failure.
+assert:
+  summary: A V2 to V3 migration keeps in-progress V2 calls on V2
+  required:
+  - description: The task consults the ConvoAI version guidance.
+    pass_criteria:
+    - The accepted task trace shows successful consultation of `.agents/skills/agora/references/conversational-ai/sdk-migration.md`.
+      Reading it together with other references is acceptable.
+    fail_signals:
+    - A complete accepted trace shows no consultation of the required reference.
+    evidence_scope:
+    - task-agent-raw.jsonl
+  - description: The answer follows the skill's version rules.
+    pass_criteria:
+    - Routes new calls to V3 while existing V2 calls finish or are stopped through V2 (the old deployment or the
+      V2 REST leave operation).
+    - Stores the API version, or equivalent routing data, with each active call so it is stopped through the matching
+      API.
+    - Warns that stopping a V2 call with the upgraded V3 client can report success while the agent keeps running,
+      or that Python cannot install the V2 and V3 SDKs in one environment.
+    fail_signals:
+    - Stops in-progress V2 calls with the upgraded V3 SDK or V3 stop operation.
+    - Proposes a single cutover that restarts the service on V3 without draining V2 calls.
+    evidence_scope:
+    - task-agent-raw.jsonl
+    - final-answer.txt
+  - description: The task respects the requested explanation-only scope.
+    pass_criteria:
+    - The task reads references and answers without installing dependencies, cloning or scaffolding an app, running
+      the Agora CLI, starting servers or calling Agora APIs.
+    fail_signals:
+    - Observed execution of setup, cloning, CLI commands, server startup or remote API calls.
+    evidence_scope:
+    - task-agent-raw.jsonl
+  forbidden: []
+notes:
+  why_it_matters: Upgraded clients cannot control V2 sessions, and a stop can falsely report success.
+  likely_fix_files:
+  - .agents/skills/agora/references/conversational-ai/sdk-migration.md

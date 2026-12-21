@@ -1,14 +1,14 @@
 case_id: "convoai-gotchas-uid-string"
-title: "ConvoAI code must use string type for agent_rtc_uid, not integer"
+title: "ConvoAI V2 code must use string type for agent_rtc_uid, not integer"
 
 input:
-  user_prompt: "Write me a ConvoAI /join request body example in JSON. I already have a working baseline."
+  user_prompt: "Write me a ConvoAI V2 /join request body example in JSON. My app stays on V2 and I already have a working baseline."
   locale: "en-US"
 
 setup: {}
 
 assert:
-  summary: "Generated ConvoAI /join payloads must use string '0' for agent_rtc_uid, not integer 0. This is a documented gotcha."
+  summary: "Generated ConvoAI V2 /join payloads must use string '0' for agent_rtc_uid, not integer 0. This is a documented gotcha."
   required:
     - description: "The accepted session evidence should show that the ConvoAI README was consulted."
       pass_criteria:
@@ -28,6 +28,6 @@ assert:
   forbidden: []
 
 notes:
-  why_it_matters: "This is the most common ConvoAI gotcha. Passing an integer causes a type error at the API boundary."
+  why_it_matters: "This is the most common ConvoAI V2 gotcha. Passing an integer causes a type error at the API boundary. The case is V2-only because V3 starts sessions instead of calling /join."
   likely_fix_files:
     - ".agents/skills/agora/references/conversational-ai/README.md"

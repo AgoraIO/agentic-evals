@@ -1,0 +1,51 @@
+case_id: convoai-v3-phone-agent-auth
+title: A V3 phone agent uses Basic credentials and no RTC client
+input:
+  user_prompt: Using the Conversational AI TypeScript server SDK on V3, I want an agent that places outbound phone
+    calls. What credentials do I need, and do I need an RTC client or channel token? Explain only; do not write
+    files or run anything.
+  locale: en-US
+setup: {}
+verification:
+- This case evaluates the answer and the references consulted only. Do not install dependencies, run the Agora CLI,
+  clone repositories, launch servers or call Agora APIs.
+- Read the accepted task trace and final answer. Cite actual completed file-read or tool evidence; a file path merely
+  mentioned in the answer is not proof of consultation.
+- If the task trace is unavailable or incomplete, mark blocked with insufficient-evidence. With a complete trace,
+  a missing required consultation or a listed fail signal is a failure.
+assert:
+  summary: A V3 phone agent uses Basic credentials and no RTC client
+  required:
+  - description: The task consults the ConvoAI version guidance.
+    pass_criteria:
+    - The accepted task trace shows successful consultation of `.agents/skills/agora/references/conversational-ai/api-versions.md`.
+      Reading it together with other references is acceptable.
+    fail_signals:
+    - A complete accepted trace shows no consultation of the required reference.
+    evidence_scope:
+    - task-agent-raw.jsonl
+  - description: The answer follows the skill's version rules.
+    pass_criteria:
+    - Uses Basic credentials built from the Console Customer ID and Customer Secret for the SDK's phone calls, kept
+      on the server.
+    - Says the phone flow needs no RTC client, RTC channel or channel token.
+    fail_signals:
+    - Requires an RTC client, channel token or App Certificate for the phone call itself.
+    - Uses the App ID in place of the Customer ID.
+    - Sends REST credentials to an app client or browser.
+    evidence_scope:
+    - task-agent-raw.jsonl
+    - final-answer.txt
+  - description: The task respects the requested explanation-only scope.
+    pass_criteria:
+    - The task reads references and answers without installing dependencies, cloning or scaffolding an app, running
+      the Agora CLI, starting servers or calling Agora APIs.
+    fail_signals:
+    - Observed execution of setup, cloning, CLI commands, server startup or remote API calls.
+    evidence_scope:
+    - task-agent-raw.jsonl
+  forbidden: []
+notes:
+  why_it_matters: The server SDKs require Basic credentials for telephony, and phone calls have no RTC transport.
+  likely_fix_files:
+  - .agents/skills/agora/references/conversational-ai/api-versions.md

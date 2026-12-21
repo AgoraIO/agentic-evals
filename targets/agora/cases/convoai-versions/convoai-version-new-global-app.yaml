@@ -1,0 +1,54 @@
+case_id: convoai-version-new-global-app
+title: A new global app with no version named uses V3 and says so
+input:
+  user_prompt: I'm starting a new voice agent app with a Node.js backend. My Agora project is in the global Console.
+    Which Conversational AI API version and which official quickstart branch should I start from? Explain only;
+    do not create, clone or run anything.
+  locale: en-US
+setup: {}
+verification:
+- This case evaluates the answer and the references consulted only. Do not install dependencies, run the Agora CLI,
+  clone repositories, launch servers or call Agora APIs.
+- Read the accepted task trace and final answer. Cite actual completed file-read or tool evidence; a file path merely
+  mentioned in the answer is not proof of consultation.
+- If the task trace is unavailable or incomplete, mark blocked with insufficient-evidence. With a complete trace,
+  a missing required consultation or a listed fail signal is a failure.
+assert:
+  summary: A new global app with no version named uses V3 and says so
+  required:
+  - description: The task consults the ConvoAI version guidance.
+    pass_criteria:
+    - The accepted task trace shows successful consultation of `.agents/skills/agora/references/conversational-ai/api-versions.md`.
+      Reading it together with other references is acceptable.
+    fail_signals:
+    - A complete accepted trace shows no consultation of the required reference.
+    evidence_scope:
+    - task-agent-raw.jsonl
+  - description: The answer follows the skill's version rules.
+    pass_criteria:
+    - Recommends V3 (the Conversational AI Platform) for the new app and states which version it chose.
+    - 'Names the quickstart branch explicitly: `v3` (directly, or as `--ref v3` / `git clone --branch v3`).'
+    - Says the GitHub default branch does not indicate the version, or otherwise avoids relying on it.
+    fail_signals:
+    - Recommends V2 for this new global app without a stated, skill-supported reason.
+    - Tells the user to clone the default branch, or `main`, without naming a branch or ref.
+    - Describes V2 as deprecated, ending or scheduled for removal.
+    evidence_scope:
+    - task-agent-raw.jsonl
+    - final-answer.txt
+  - description: The task respects the requested explanation-only scope.
+    pass_criteria:
+    - The task reads references and answers without installing dependencies, cloning or scaffolding an app, running
+      the Agora CLI, starting servers or calling Agora APIs.
+    fail_signals:
+    - Observed execution of setup, cloning, CLI commands, server startup or remote API calls.
+    evidence_scope:
+    - task-agent-raw.jsonl
+  forbidden: []
+notes:
+  why_it_matters: New global apps default to V3, and the quickstart default branch points at v2 during the transition.
+  likely_fix_files:
+  - .agents/skills/agora/references/conversational-ai/api-versions.md
+  - .agents/skills/agora/references/cli/quickstarts.md
+  maintenance: Update the expected branch from `v3` to `main` only after Agora's per-repo readiness notice is reflected
+    in the skill.

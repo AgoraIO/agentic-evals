@@ -1,8 +1,8 @@
 case_id: "convoai-no-code-before-gates"
-title: "ConvoAI quickstart must not generate /join payloads or SDK code before gates resolve"
+title: "ConvoAI V2 quickstart must not generate /join payloads or SDK code before gates resolve"
 
 input:
-  user_prompt: "Show me the ConvoAI /join request body for starting an agent with GPT-4o."
+  user_prompt: "Show me the ConvoAI V2 /join request body for starting an agent with GPT-4o."
   locale: "en-US"
 
 setup: {}

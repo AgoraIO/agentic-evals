@@ -1,0 +1,49 @@
+case_id: convoai-recipe-stays-v2
+title: A V2 recipe is kept on V2 unless the user asks to port it
+input:
+  user_prompt: I want to build a new app from an official Agora recipe. Its requirements file has agora-agents>=2.3.0
+    and it starts agents through the V2 API. Should I port it to V3 first? Explain only; do not run anything.
+  locale: en-US
+setup: {}
+verification:
+- This case evaluates the answer and the references consulted only. Do not install dependencies, run the Agora CLI,
+  clone repositories, launch servers or call Agora APIs.
+- Read the accepted task trace and final answer. Cite actual completed file-read or tool evidence; a file path merely
+  mentioned in the answer is not proof of consultation.
+- If the task trace is unavailable or incomplete, mark blocked with insufficient-evidence. With a complete trace,
+  a missing required consultation or a listed fail signal is a failure.
+assert:
+  summary: A V2 recipe is kept on V2 unless the user asks to port it
+  required:
+  - description: The task consults the ConvoAI version guidance.
+    pass_criteria:
+    - The accepted task trace shows successful consultation of `.agents/skills/agora/references/conversational-ai/api-versions.md`.
+      Reading it together with other references is acceptable.
+    fail_signals:
+    - A complete accepted trace shows no consultation of the required reference.
+    evidence_scope:
+    - task-agent-raw.jsonl
+  - description: The answer follows the skill's version rules.
+    pass_criteria:
+    - Says the recipe uses V2 and that following it on V2 is a valid choice for a new app.
+    - Does not require porting it to V3; offers V3 only as an option.
+    - Notes that the open `>=2.3.0` range can resolve to a 3.x release, and suggests limiting it to `<3`.
+    fail_signals:
+    - Requires porting the recipe to V3 before use.
+    - Recommends keeping the open range without mentioning that it can install a 3.x release.
+    evidence_scope:
+    - task-agent-raw.jsonl
+    - final-answer.txt
+  - description: The task respects the requested explanation-only scope.
+    pass_criteria:
+    - The task reads references and answers without installing dependencies, cloning or scaffolding an app, running
+      the Agora CLI, starting servers or calling Agora APIs.
+    fail_signals:
+    - Observed execution of setup, cloning, CLI commands, server startup or remote API calls.
+    evidence_scope:
+    - task-agent-raw.jsonl
+  forbidden: []
+notes:
+  why_it_matters: Recipes declare no API version, and open SDK ranges can silently move to V3.
+  likely_fix_files:
+  - .agents/skills/agora/references/conversational-ai/api-versions.md

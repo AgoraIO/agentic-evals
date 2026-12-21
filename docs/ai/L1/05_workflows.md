@@ -98,3 +98,16 @@ trace and final answer. Missing evidence must be judged blocked by the verifier.
 
 Publish a tested agentic-evals commit first, then update the skills repository eval pin
 and enable this suite in PR checks. Keep the existing ConvoAI regression case alongside it.
+
+## ConvoAI Versions Suite
+
+`targets/agora/cases/convoai-versions/suite.yaml` contains nine explanation-only cases for
+running ConvoAI V2 and V3 side by side: V3 for new global apps, existing V2 apps and V2
+recipes staying on V2, draining live V2 calls during migration, V3 phone credentials,
+stopping one V3 session, CN regional stops, existing CN apps, and naming the `v3`
+quickstart branch. Like the RTC contract suite, it judges the task trace and final answer
+only. It does not start agents, place calls or verify media.
+
+Two expectations are tied to the current rollout. Update them together with the skill:
+the expected quickstart branch moves from `v3` to `main` only after Agora's per-repo
+readiness notice, and the CN cases gain the approved help link once it is published.
