@@ -130,7 +130,8 @@ class EvalRuntimeHelpersTest(unittest.TestCase):
             "verification": [
                 "Use agent-browser --session eval-browser.",
                 "Activate Start Conversation.",
-                "Inspect /api/invite-agent and require state `RUNNING`.",
+                "Inspect /api/invite-agent and require a state of `running` or `starting`.",
+                "Confirm in the page that the agent joined.",
             ]
         }
 
@@ -141,7 +142,8 @@ class EvalRuntimeHelpersTest(unittest.TestCase):
             "--session eval-browser",
             "Start Conversation",
             "/api/invite-agent",
-            "state `RUNNING`",
+            "state of `running` or `starting`",
+            "the agent joined",
         ):
             self.assertIn(marker, instructions)
             self.assertIn(marker, case_text)
