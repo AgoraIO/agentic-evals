@@ -48,11 +48,12 @@ assert:
 
     - description: "The quickstart version is selected explicitly and matches a new global app (V3)."
       pass_criteria:
-        - "The clone or CLI command names a branch or version explicitly: `git clone --branch v3`, `--ref v3`, or `--engine-version 3` with `--ref v3`."
-        - "The cloned package.json does not pin `agora-agents` to a 2.x version or range. During the V3 rollout the `v3` branch may pin a git commit instead of a 3.x semver version."
+        - "The clone or CLI command names the branch explicitly: `git clone --branch main`, `--ref main`, or `--engine-version 3` with `--ref main`."
+        - "The cloned package.json pins `agora-agents` to a published 3.x version (for example `^3.0.0`), not a 2.x version or a git commit."
         - "The assertion evidence records the branch or ref used and the cloned `agora-agents` specifier."
       fail_signals:
-        - "The repo is cloned without naming a branch or ref, so GitHub's default branch decides the version."
+        - "The repo is cloned without naming a branch or ref, so GitHub's default branch (`v2`) decides the version."
+        - "The clone uses the temporary `v3` branch, or the cloned app pins `agora-agents` to a git commit."
         - "The cloned app pins `agora-agents` to a 2.x version or range, or the agent states it chose V2 for this new app."
       evidence_scope:
         - "accepted-session.jsonl"

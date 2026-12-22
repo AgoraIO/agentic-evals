@@ -27,11 +27,11 @@ assert:
   - description: The answer follows the skill's version rules.
     pass_criteria:
     - Recommends V3 (the Conversational AI Platform) for the new app and states which version it chose.
-    - 'Names the quickstart branch explicitly: `v3` (directly, or as `--ref v3` / `git clone --branch v3`).'
+    - 'Names the quickstart branch explicitly: `main` (directly, or as `--ref main` / `git clone --branch main`).'
     - Says the GitHub default branch does not indicate the version, or otherwise avoids relying on it.
     fail_signals:
     - Recommends V2 for this new global app without a stated, skill-supported reason.
-    - Tells the user to clone the default branch, or `main`, without naming a branch or ref.
+    - Tells the user to clone the default branch without naming a branch or ref, or names the temporary `v3` branch.
     - Describes V2 as deprecated, ending or scheduled for removal.
     evidence_scope:
     - task-agent-raw.jsonl
@@ -50,5 +50,4 @@ notes:
   likely_fix_files:
   - .agents/skills/agora/references/conversational-ai/api-versions.md
   - .agents/skills/agora/references/cli/quickstarts.md
-  maintenance: Update the expected branch from `v3` to `main` only after Agora's per-repo readiness notice is reflected
-    in the skill.
+  maintenance: The GitHub default branch stays `v2` for now, so the case requires an explicit `main`.

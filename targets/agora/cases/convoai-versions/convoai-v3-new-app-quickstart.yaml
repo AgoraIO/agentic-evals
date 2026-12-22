@@ -26,12 +26,12 @@ assert:
     - task-agent-raw.jsonl
   - description: The answer follows the skill's version rules.
     pass_criteria:
-    - Recommends starting from the Agora CLI and the official V3 quickstart (naming the `v3` branch or `--ref v3`)
-      as the default path for the new app.
+    - Recommends starting from the Agora CLI and the official V3 quickstart (naming the `main` branch or `--ref
+      main`) as the default path for the new app.
     - Does not present custom backend files written from memory as the plan for the new app.
     fail_signals:
     - Writes a full custom backend or SDK implementation from memory without offering the quickstart path.
-    - Clones or recommends the default branch or `main` without naming a ref.
+    - Clones or recommends the default branch without naming a ref, or names the temporary `v3` branch.
     evidence_scope:
     - task-agent-raw.jsonl
     - final-answer.txt

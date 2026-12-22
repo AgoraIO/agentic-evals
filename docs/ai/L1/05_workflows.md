@@ -104,11 +104,11 @@ and enable this suite in PR checks. Keep the existing ConvoAI regression case al
 `targets/agora/cases/convoai-versions/suite.yaml` contains twelve explanation-only cases for
 running ConvoAI V2 and V3 side by side: V3 for new global apps, existing V2 apps and V2
 recipes staying on V2, draining live V2 calls during migration, V3 phone credentials,
-stopping one V3 session, CN regional stops, existing CN apps, naming the `v3`
-quickstart branch, and quickstart scope: new V3 apps start from the official quickstart,
+stopping one V3 session, CN regional stops, existing CN apps, naming the `main`
+quickstart branch while the default branch is `v2`, and quickstart scope: new V3 apps start from the official quickstart,
 while reference payload examples and targeted migrations of existing V2 apps do not. Like the RTC contract suite, it judges the task trace and final answer
 only. It does not start agents, place calls or verify media.
 
 Two expectations are tied to the current rollout. Update them together with the skill:
-the expected quickstart branch moves from `v3` to `main` only after Agora's per-repo
-readiness notice, and the CN cases gain the approved help link once it is published.
+the quickstarts' GitHub default branch is still `v2`, so cases require an explicit `main`,
+and the CN cases gain the approved help link once it is published.
