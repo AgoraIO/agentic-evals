@@ -9,6 +9,7 @@ default_suites:
   - "routing"
   - "workflow"
   - "rtc-contract"
+  - "convoai-versions"
 
 suite_root: "cases"
 
@@ -31,3 +32,4 @@ focus_areas:
   - "routing"
   - "workflow"
   - "rtc-contract"
+  - "convoai-versions"

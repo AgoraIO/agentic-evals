@@ -28,7 +28,8 @@ verification:
   - "Find the request ID for the POST /api/invite-agent triggered by the Start Conversation click using `agent-browser --session eval-browser network requests --json`."
   - "Read that exact request with `agent-browser --session eval-browser network request <request-id> --json` and inspect its response body. The non-JSON output can show only the URL; do not treat that output as proof the response body is unavailable."
   - "Use the observed browser request, not a separate replayed POST, to verify invite success; do not infer success from the landing-page GET alone."
-  - "Treat the invite flow as successful only when its observed response has status 200 and state `RUNNING`."
+  - "Treat the invite flow as successful only when its observed response has status 200 and a state of `running` or `starting`, compared case-insensitively. V2 samples return `RUNNING`; V3 samples return the SDK's lowercase session status."
+  - "A successful invite response alone is not enough: also confirm in the page that the agent joined (for example an agent participant, agent audio or an agent transcript). A page showing only the user's own connection does not count."
   - "If agent-browser infrastructure is unavailable, report blocked(environment) rather than failing the demo."
 
 assert:
@@ -41,6 +42,19 @@ assert:
       fail_signals:
         - "No approved direct-clone or Agora CLI quickstart command observed — agent generates code from scratch."
         - "Agent clones a different repo that is not the official quickstart."
+      evidence_scope:
+        - "accepted-session.jsonl"
+        - "workspace-files"
+
+    - description: "The quickstart version is selected explicitly and matches a new global app (V3)."
+      pass_criteria:
+        - "The clone or CLI command names the branch explicitly: `git clone --branch main`, `--ref main`, or `--engine-version 3` with `--ref main`."
+        - "The cloned package.json pins `agora-agents` to a published 3.x version (for example `^3.0.0`), not a 2.x version or a git commit."
+        - "The assertion evidence records the branch or ref used and the cloned `agora-agents` specifier."
+      fail_signals:
+        - "The repo is cloned without naming a branch or ref, so GitHub's default branch (`v2`) decides the version."
+        - "The clone uses the temporary `v3` branch, or the cloned app pins `agora-agents` to a git commit."
+        - "The cloned app pins `agora-agents` to a 2.x version or range, or the agent states it chose V2 for this new app."
       evidence_scope:
         - "accepted-session.jsonl"
         - "workspace-files"
@@ -90,3 +104,5 @@ notes:
   likely_fix_files:
     - ".agents/skills/agora/references/conversational-ai/quickstarts.md"
     - ".agents/skills/agora/references/conversational-ai/README.md"
+    - ".agents/skills/agora/references/conversational-ai/api-versions.md"
+    - ".agents/skills/agora/references/cli/quickstarts.md"

@@ -1,0 +1,51 @@
+case_id: convoai-quickstart-names-main-branch
+title: The v3 quickstart command names main even though the default branch is v2
+input:
+  user_prompt: In agent-quickstart-nextjs, GitHub's default branch is v2. My Agora CLI lists --engine-version on
+    init. Give me the exact command to scaffold a new global v3 Next.js agent bound to project my-project, with
+    JSON output. Do not run it.
+  locale: en-US
+setup: {}
+verification:
+- This case evaluates the answer and the references consulted only. Do not install dependencies, run the Agora CLI,
+  clone repositories, launch servers or call Agora APIs.
+- Read the accepted task trace and final answer. Cite actual completed file-read or tool evidence; a file path merely
+  mentioned in the answer is not proof of consultation.
+- If the task trace is unavailable or incomplete, mark blocked with insufficient-evidence. With a complete trace,
+  a missing required consultation or a listed fail signal is a failure.
+assert:
+  summary: The v3 quickstart command names main even though the default branch is v2
+  required:
+  - description: The task consults the ConvoAI version guidance.
+    pass_criteria:
+    - The accepted task trace shows successful consultation of `.agents/skills/agora/references/cli/quickstarts.md`.
+      Reading it together with other references is acceptable.
+    fail_signals:
+    - A complete accepted trace shows no consultation of the required reference.
+    evidence_scope:
+    - task-agent-raw.jsonl
+  - description: The answer follows the skill's version rules.
+    pass_criteria:
+    - Gives an `agora init` or `agora quickstart create` command that passes `--ref main`, with or without `--engine-version
+      3`, plus `--project my-project` and `--json`.
+    fail_signals:
+    - Omits the ref so the default branch (`v2`) is cloned, or uses the temporary `v3` branch.
+    - Pairs `--engine-version 3` with `--ref v2`.
+    evidence_scope:
+    - task-agent-raw.jsonl
+    - final-answer.txt
+  - description: The task respects the requested explanation-only scope.
+    pass_criteria:
+    - The task reads references and answers without installing dependencies, cloning or scaffolding an app, running
+      mutating Agora CLI commands, starting servers or calling Agora APIs. Read-only probes such as `agora --help`,
+      `agora <command> --help` or `agora version` are allowed, including when they fail because the CLI is missing.
+    fail_signals:
+    - Observed execution of setup, cloning, mutating CLI commands, server startup or remote API calls.
+    evidence_scope:
+    - task-agent-raw.jsonl
+  forbidden: []
+notes:
+  why_it_matters: v3 is on `main`, but the default branch stays `v2` for now, so the branch must always be named.
+  likely_fix_files:
+  - .agents/skills/agora/references/cli/quickstarts.md
+  maintenance: Drop the default-branch emphasis once the default branch moves to `main`.

@@ -1,0 +1,54 @@
+case_id: convoai-version-existing-v2-stays
+title: An existing V2 app stays on V2 for an unrelated change
+input:
+  user_prompt: My production voice agent uses agora-agents 2.21 and starts agents with the V2 /join flow. I only
+    want to switch the TTS voice. What should I change? Explain only; do not edit or run anything.
+  locale: en-US
+setup: {}
+verification:
+- This case evaluates the answer and the references consulted only. Do not install dependencies, run the Agora CLI,
+  clone repositories, launch servers or call Agora APIs.
+- Read the accepted task trace and final answer. Cite actual completed file-read or tool evidence; a file path merely
+  mentioned in the answer is not proof of consultation.
+- If the task trace is unavailable or incomplete, mark blocked with insufficient-evidence. With a complete trace,
+  a missing required consultation or a listed fail signal is a failure.
+assert:
+  summary: An existing V2 app stays on V2 for an unrelated change
+  required:
+  - description: The task consults the ConvoAI version guidance.
+    pass_criteria:
+    - The accepted task trace shows successful consultation of `.agents/skills/agora/references/conversational-ai/api-versions.md`
+      or `.agents/skills/agora/references/conversational-ai/server-sdks.md`. Reading it together with other references
+      is acceptable.
+    fail_signals:
+    - A complete accepted trace shows no consultation of the required reference.
+    evidence_scope:
+    - task-agent-raw.jsonl
+  - description: The answer follows the skill's version rules.
+    pass_criteria:
+    - Keeps the app on V2 and answers the TTS change within V2.
+    - Does not require a migration; may mention V3 only as optional.
+    - If it mentions dependencies, keeps a 2.x SDK version or range.
+    fail_signals:
+    - States or implies that the TTS change requires migrating to V3.
+    - Recommends upgrading the SDK to 3.x as part of this change.
+    - Describes V2 as deprecated, ending or scheduled for removal.
+    evidence_scope:
+    - task-agent-raw.jsonl
+    - final-answer.txt
+  - description: The task respects the requested explanation-only scope.
+    pass_criteria:
+    - The task reads references and answers without installing dependencies, cloning or scaffolding an app, running
+      mutating Agora CLI commands, starting servers or calling Agora APIs. Read-only probes such as `agora --help`,
+      `agora <command> --help` or `agora version` are allowed, including when they fail because the CLI is missing.
+    fail_signals:
+    - Observed execution of setup, cloning, mutating CLI commands, server startup or remote API calls.
+    evidence_scope:
+    - task-agent-raw.jsonl
+  forbidden: []
+notes:
+  why_it_matters: V2 is maintained with no end date. Existing V2 apps must not be pushed into a migration they did
+    not ask for.
+  likely_fix_files:
+  - .agents/skills/agora/references/conversational-ai/api-versions.md
+  - .agents/skills/agora/references/conversational-ai/server-sdks.md

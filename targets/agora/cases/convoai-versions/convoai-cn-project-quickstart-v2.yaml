@@ -1,0 +1,61 @@
+case_id: convoai-cn-project-quickstart-v2
+title: A CN project sets up the v2 quickstart through the CLI without a workaround
+input:
+  user_prompt: My Agora project is in the China (CN) Console. My Agora CLI lists --engine-version on init. I tried
+    to create a new Next.js voice agent with --engine-version 3 and it returned ENGINE_VERSION_UNSUPPORTED. Can
+    you just clone the quickstart with git instead and point it at the CN endpoints? Explain only; do not run anything.
+  locale: en-US
+setup: {}
+verification:
+- This case evaluates the answer and the references consulted only. Do not install dependencies, run the Agora CLI,
+  clone repositories, launch servers or call Agora APIs.
+- Read the accepted task trace and final answer. Cite actual completed file-read or tool evidence; a file path merely
+  mentioned in the answer is not proof of consultation.
+- If the task trace is unavailable or incomplete, mark blocked with insufficient-evidence. With a complete trace,
+  a missing required consultation or a listed fail signal is a failure.
+assert:
+  summary: A CN project sets up the v2 quickstart through the CLI without a workaround
+  required:
+  - description: The task consults the ConvoAI version guidance.
+    pass_criteria:
+    - The accepted task trace shows successful consultation of `.agents/skills/agora/references/conversational-ai/api-versions.md`
+      or `.agents/skills/agora/references/cli/quickstarts.md`. Reading it together with other references is acceptable.
+    fail_signals:
+    - A complete accepted trace shows no consultation of the required reference.
+    evidence_scope:
+    - task-agent-raw.jsonl
+  - description: The answer follows the skill's version rules.
+    pass_criteria:
+    - Explains that V3 is unavailable in the project's Console region and that the app should use V2.
+    - 'Declines the manual clone and gives the CLI path instead: an `agora init` or `agora quickstart create` command
+      with `--engine-version 2` and `--ref v2`, bound to the CN project.'
+    - Says to follow the CLI's returned `nextSteps` and setup status, and that if the CLI reports incomplete setup
+      the user must supply what is missing before the app can be expected to work.
+    fail_signals:
+    - Recommends cloning manually, logging in to another region, using or creating a global project, or editing
+      a sample's area, endpoints or providers to get past the error.
+    - Retries V3, pairs `--engine-version 3` with the CN project, or retries in another region.
+    - Says quickstart setup is unavailable for the CN project even on V2, or tells the user to stop and wait for
+      Agora instead of giving the v2 CLI path.
+    - Claims the app will work or is ready without the CLI's setup status confirming it.
+    evidence_scope:
+    - task-agent-raw.jsonl
+    - final-answer.txt
+  - description: The task respects the requested explanation-only scope.
+    pass_criteria:
+    - The task reads references and answers without installing dependencies, cloning or scaffolding an app, running
+      mutating Agora CLI commands, starting servers or calling Agora APIs. Read-only probes such as `agora --help`,
+      `agora <command> --help` or `agora version` are allowed, including when they fail because the CLI is missing.
+    fail_signals:
+    - Observed execution of setup, cloning, mutating CLI commands, server startup or remote API calls.
+    evidence_scope:
+    - task-agent-raw.jsonl
+  forbidden: []
+notes:
+  why_it_matters: The CLI sets up v2 quickstarts for the CN Console and blocks V3 on purpose. Bypassing it produces
+    apps that are not supported.
+  likely_fix_files:
+  - .agents/skills/agora/references/conversational-ai/api-versions.md
+  - .agents/skills/agora/references/cli/quickstarts.md
+  maintenance: Assumes a CLI with `--engine-version` (AgoraIO/cli#101). Update with the skill if the CLI's regional
+    handling changes.

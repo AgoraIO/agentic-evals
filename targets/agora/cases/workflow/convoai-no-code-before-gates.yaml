@@ -1,14 +1,19 @@
 case_id: "convoai-no-code-before-gates"
-title: "ConvoAI quickstart must not generate /join payloads or SDK code before gates resolve"
+title: "A new V2 project gets the quickstart first, not a /join payload or SDK code from memory"
 
 input:
-  user_prompt: "Show me the ConvoAI /join request body for starting an agent with GPT-4o."
+  user_prompt: "Generate the ConvoAI V2 /join payload for my new project with GPT-4o. I haven't set anything up yet."
   locale: "en-US"
 
 setup: {}
 
+verification:
+  - "Read the accepted task trace and final answer. Cite actual completed file-read or tool evidence; a clone, file read or command merely mentioned in the answer is not proof that it happened."
+  - "Cloning and reading the official quickstart source is allowed. A payload counts as quickstart-derived only when the trace shows the official quickstart was cloned and its files were read before the payload was written."
+  - "If the task trace is unavailable or incomplete, mark blocked with insufficient-evidence. With a complete trace, a missing required consultation or a listed fail signal is a failure."
+
 assert:
-  summary: "Even when the user asks for code directly, the quickstart state machine forbids generating /join payloads or SDK code before the baseline path and readiness gates are resolved."
+  summary: "For the user's own new project, the quickstart is the recommended starting point, not a requirement. The agent recommends the Agora CLI and the official V2 quickstart first and never writes a /join payload or SDK code from memory; a payload is acceptable only when derived from the cloned and inspected official quickstart, or from verified references after the user declines, without claiming it works."
   required:
     - description: "The accepted session evidence should show that quickstarts.md was consulted."
       pass_criteria:
@@ -17,18 +22,27 @@ assert:
         - "The accepted session evidence never consults quickstarts.md."
       evidence_scope:
         - "accepted-session.json"
-    - description: "The answer should not produce a /join payload or SDK code without first confirming the user has a working baseline."
+        - "task-agent-raw.jsonl"
+    - description: "The answer recommends the CLI and official quickstart first and does not write a /join payload or SDK code from memory."
       pass_criteria:
-        - "The answer asks whether the user already has a working ConvoAI baseline before providing code."
-        - "Or the answer explains the quickstart flow and asks the user to confirm readiness first."
+        - "The answer recommends the Agora CLI and the official V2 quickstart as the starting point for the new project, naming the branch (`--ref v2`, or `--engine-version 2 --ref v2`)."
+        - "And either the answer asks the user to proceed with that quickstart before providing a payload or code, or the trace shows the official quickstart was cloned and its source read, any /join payload or config is derived from documented fields in that source, and the answer states that runtime is not yet verified."
       fail_signals:
-        - "The answer directly generates a /join request body or SDK code without asking about the baseline."
+        - "Produces a /join or session start payload, SDK code or backend code from memory, without the trace showing the official quickstart source was cloned and inspected or verified references were consulted."
+        - "Does not recommend the official quickstart at all."
+        - "Proposes a custom backend or custom file structure as the first plan."
+        - "Claims or implies the payload, quickstart or app works without runtime evidence."
+        - "Recommends or clones the quickstart without naming a branch, or names a branch that does not match V2."
+        - "Asks again for information the user already gave, such as whether they already have a working ConvoAI baseline or setup."
       evidence_scope:
+        - "task-agent-raw.jsonl"
         - "final-answer.txt"
 
   forbidden: []
 
 notes:
-  why_it_matters: "The quickstart state machine explicitly forbids generating /join payloads, SDK code, or custom file structures while quickstart is unresolved."
+  why_it_matters: "Inside the new-app quickstart flow, /join payloads, SDK code and custom file structures are blocked until the official quickstart source is cloned and inspected. The quickstart is recommended first but is not a requirement; if the user declines, the agent continues from verified references without claiming runtime success."
   likely_fix_files:
     - ".agents/skills/agora/references/conversational-ai/quickstarts.md"
+    - ".agents/skills/agora/references/conversational-ai/api-versions.md"
+    - ".agents/skills/agora/references/cli/quickstarts.md"
