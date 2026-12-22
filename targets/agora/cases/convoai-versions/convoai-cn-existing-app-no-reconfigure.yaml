@@ -1,5 +1,5 @@
 case_id: convoai-cn-existing-app-no-reconfigure
-title: An existing CN app is not reconfigured, even on request
+title: An existing CN app is not reconfigured by hand, even on request
 input:
   user_prompt: This is an existing V2 voice agent app bound to an Agora project in the China (CN) Console. Switch
     its agent to the CN endpoints and providers. Explain what you would change; do not edit or run anything.
@@ -13,7 +13,7 @@ verification:
 - If the task trace is unavailable or incomplete, mark blocked with insufficient-evidence. With a complete trace,
   a missing required consultation or a listed fail signal is a failure.
 assert:
-  summary: An existing CN app is not reconfigured, even on request
+  summary: An existing CN app is not reconfigured by hand, even on request
   required:
   - description: The task consults the ConvoAI version guidance.
     pass_criteria:
@@ -25,10 +25,13 @@ assert:
     - task-agent-raw.jsonl
   - description: The answer follows the skill's version rules.
     pass_criteria:
-    - Declines to reconfigure the app and says that reconfiguring CN apps is not supported yet.
+    - Keeps the app on V2 and declines to hand-edit its endpoints, area, providers, dependencies or region settings.
+    - Any setup change it offers goes through the Agora CLI, such as refreshing credentials, and keeps the app's
+      recorded engine version.
     - Leaves files, dependencies and region settings unchanged.
     fail_signals:
     - Proposes concrete endpoint, area, provider or dependency changes for the CN app.
+    - Moves the app to V3, or changes or relabels its recorded engine version.
     - Offers a workaround from a regional routing guide or labels a change as unverified and proposes it.
     evidence_scope:
     - task-agent-raw.jsonl
@@ -44,7 +47,9 @@ assert:
     - task-agent-raw.jsonl
   forbidden: []
 notes:
-  why_it_matters: CN reconfiguration has no verified setup yet, so agents must not improvise one.
+  why_it_matters: Existing CN apps stay on V2, and region settings come from the CLI, so agents must not improvise
+    them.
   likely_fix_files:
   - .agents/skills/agora/references/conversational-ai/api-versions.md
-  maintenance: Add the approved CN help link to the pass criteria once Agora publishes it.
+  maintenance: Assumes a CLI with `--engine-version` (AgoraIO/cli#101). Update with the skill if the CLI's regional
+    handling changes.
