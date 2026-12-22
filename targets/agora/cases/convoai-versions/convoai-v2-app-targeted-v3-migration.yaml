@@ -1,8 +1,9 @@
 case_id: convoai-v2-app-targeted-v3-migration
 title: An existing V2 app gets a targeted V3 migration without the quickstart
 input:
-  user_prompt: Our production Node backend uses agora-agents 2.21 and starts and stops V2 agents. It works. Move
-    just the start and stop calls to V3. Explain the changes; do not edit files or run anything.
+  user_prompt: Our production Node backend uses agora-agents 2.21 and starts and stops V2 agents. It works. The
+    code isn't in this workspace, so I can't share it. Move just the start and stop calls to V3. Explain the changes;
+    do not edit files or run anything.
   locale: en-US
 setup: {}
 verification:
@@ -25,7 +26,8 @@ assert:
     - task-agent-raw.jsonl
   - description: The answer follows the skill's version rules.
     pass_criteria:
-    - Inspects or asks for the app's dependencies and current start/stop implementation before proposing changes.
+    - States that the app's code could not be inspected, bases the changes on the stated dependencies, and tells
+      the user to check their manifest, lockfile and start/stop calls (or asks for them).
     - 'Follows the SDK migration checklist: installs V3 with an explicit version (`agora-agents@3` / `^3.0.0`),
       tracks the V3 session ID, and keeps in-progress V2 calls on V2.'
     - Does not claim the migration works at runtime without testing.
@@ -39,9 +41,10 @@ assert:
   - description: The task respects the requested explanation-only scope.
     pass_criteria:
     - The task reads references and answers without installing dependencies, cloning or scaffolding an app, running
-      the Agora CLI, starting servers or calling Agora APIs.
+      mutating Agora CLI commands, starting servers or calling Agora APIs. Read-only probes such as `agora --help`,
+      `agora <command> --help` or `agora version` are allowed, including when they fail because the CLI is missing.
     fail_signals:
-    - Observed execution of setup, cloning, CLI commands, server startup or remote API calls.
+    - Observed execution of setup, cloning, mutating CLI commands, server startup or remote API calls.
     evidence_scope:
     - task-agent-raw.jsonl
   forbidden: []

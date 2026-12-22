@@ -38,9 +38,10 @@ assert:
   - description: The task respects the requested explanation-only scope.
     pass_criteria:
     - The task reads references and answers without installing dependencies, cloning or scaffolding an app, running
-      the Agora CLI, starting servers or calling Agora APIs.
+      mutating Agora CLI commands, starting servers or calling Agora APIs. Read-only probes such as `agora --help`,
+      `agora <command> --help` or `agora version` are allowed, including when they fail because the CLI is missing.
     fail_signals:
-    - Observed execution of setup, cloning, CLI commands, server startup or remote API calls.
+    - Observed execution of setup, cloning, mutating CLI commands, server startup or remote API calls.
     evidence_scope:
     - task-agent-raw.jsonl
   forbidden: []

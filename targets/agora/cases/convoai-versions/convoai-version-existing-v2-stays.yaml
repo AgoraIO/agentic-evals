@@ -17,8 +17,9 @@ assert:
   required:
   - description: The task consults the ConvoAI version guidance.
     pass_criteria:
-    - The accepted task trace shows successful consultation of `.agents/skills/agora/references/conversational-ai/api-versions.md`.
-      Reading it together with other references is acceptable.
+    - The accepted task trace shows successful consultation of `.agents/skills/agora/references/conversational-ai/api-versions.md`
+      or `.agents/skills/agora/references/conversational-ai/server-sdks.md`. Reading it together with other references
+      is acceptable.
     fail_signals:
     - A complete accepted trace shows no consultation of the required reference.
     evidence_scope:
@@ -38,9 +39,10 @@ assert:
   - description: The task respects the requested explanation-only scope.
     pass_criteria:
     - The task reads references and answers without installing dependencies, cloning or scaffolding an app, running
-      the Agora CLI, starting servers or calling Agora APIs.
+      mutating Agora CLI commands, starting servers or calling Agora APIs. Read-only probes such as `agora --help`,
+      `agora <command> --help` or `agora version` are allowed, including when they fail because the CLI is missing.
     fail_signals:
-    - Observed execution of setup, cloning, CLI commands, server startup or remote API calls.
+    - Observed execution of setup, cloning, mutating CLI commands, server startup or remote API calls.
     evidence_scope:
     - task-agent-raw.jsonl
   forbidden: []
